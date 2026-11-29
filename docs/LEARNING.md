@@ -28,3 +28,10 @@ Newest entries at the bottom. Two entry types:
   - Q9: Flask matches the **path first**, then the method. That's 404 vs 405, and the 405 carries an `Allow` header.
   - Q10: pytest injects the fixture by **parameter name**. `test_client()` calls the app in-process, with no server or port.
 - Study: the Update section of `ops-drills/lessons/01-flask-slice-1.md`. The retake must pass, all correct, before Phase 10 (K20).
+
+## 2026-11-29: Dockerfile v1: gunicorn couldn't bind
+- Symptom: `docker run` printed `Invalid address: ('8000', 8000)` and `[Errno 99] Cannot assign requested address` five times, then `Can't connect to ('8000', 8000)` and exited.
+- Cause: my `--bind` value had `8000` where the address goes. I mixed up two formats: `-p 8000:8000` is `MAC_PORT:CONTAINER_PORT`, but `--bind` is `ADDRESS:PORT`.
+- Fix: `--bind 0.0.0.0:8000` (0.0.0.0 = every interface in the container), then rebuild, because `CMD` is baked into the image at build time.
+- Other mistakes on the way: `python:3.9-slim` and `python:latest` as the base; `COPY .` before `pip install` (breaks the cache); `CMD[` with no space; running `python wsgi.py` (it builds the app and exits, nothing listens); `.dockerignore` patterns only match at the root, so caches need `**/`.
+- Lesson: read the first ERROR line and split it into its parts; gunicorn printed the exact (host, port) it got. Details in `ops-drills/lessons/03-dockerfile-v1.md`.
