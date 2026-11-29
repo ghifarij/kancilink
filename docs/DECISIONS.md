@@ -47,3 +47,5 @@ Decisions K1–K17 were made in the planning sessions on 2026-11-11.
 | ID | Decision | Why | Rejected |
 |---|---|---|---|
 | K18 | **First commits split by author** (2026-11-16): Claude's docs in `46a85b8` (with the `Co-Authored-By` trailer), my `.gitignore` in `1ac17a1` (no trailer) | I write the `.gitignore` myself, so my first commit is done by me | One first commit holding both |
+| K19 | **Slice 1 merges without passing its review quiz** (2026-11-29; revises K9 for slice 1). Quiz score 5.5/10. I retake it later | Two weeks behind: I focus on building Kancilink until it's done and deployed on AWS. The gaps are written up in `ops-drills/lessons/01-flask-slice-1.md` | Holding the merge until a retake passes |
+| K20 | **The review quiz gate moves from merge to Phase 10** (2026-11-29; revises K9). Each slice still gets its quiz right after it's built, but the merge doesn't wait. Every slice quiz must be passed, all correct, before the portfolio work starts | Building isn't held up, but I can't put Kancilink in my portfolio until I can answer every question about it | No gate at all (retake whenever, nothing required) |

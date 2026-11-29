@@ -25,7 +25,7 @@ Claude writes each slice as **one pull request**. Every slice goes through these
 
 1. **Learn.** About 30 minutes on the Python/Flask ideas this slice uses. Explain them with the slice's own code.
 2. **Build.** Small, readable code with tests. Plain Flask, no extra frameworks unless I approve.
-3. **Review quiz.** Ask me about 5 questions about this slice: what a line does, what happens when X fails, why it's built this way. Merge only after I answer all of them correctly. If I can't, explain and ask again.
+3. **Review quiz.** Ask me about 5 questions about this slice: what a line does, what happens when X fails, why it's built this way. The merge doesn't wait for it (K20). If I miss any, explain, add an update to that slice's lesson, and retake later with new questions. Every slice quiz must be passed, all correct, before Phase 10 (portfolio).
 4. **Record.** Add the slice's code notes to `docs/LEARNING.md`, in plain words, with what I struggled with.
 
 | Slice | Content | Phase |
