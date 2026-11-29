@@ -17,12 +17,12 @@ Sprint 29 Nov–7 Dec at 4h/day (K21). The day-by-day plan is in `../../PROGRESS
 - ⬜ Linux, Git and networking learned inside the Docker, Compose and EC2 steps (lessons in ops-drills)
 
 ## Phase 3: Docker (29–30 Nov)
-- ⬜ Dockerfile v1: `/health` runs in a container (me)
+- ✅ Dockerfile v1: `/health` runs in a container (me). Merged as PR #5 (2026-11-29). Lesson 03 in ops-drills
 - ⬜ Dockerfile v2: multi-stage, non-root user, small image (me)
 - ⬜ Explain every line of it out loud
 
 ## Phase 4: Compose (1–2 Dec)
-- 🟡 Slice 2: create link + Postgres (Claude). Built 2026-11-29 on `slice/2-create-link`: SQLAlchemy + Alembic (K22), real-Postgres tests (K23), 8-char `secrets` codes (K24). Next: PR, Lesson 02 + quiz
+- 🟡 Slice 2: create link + Postgres (Claude). Merged as PR #4 (2026-11-29): SQLAlchemy + Alembic (K22), real-Postgres tests (K23), 8-char `secrets` codes (K24). Lesson 02 written; quiz not taken yet
 - ⬜ My `compose.yaml`: app + Postgres, health check, volume, start order
 - ⬜ Slice 3: redirect + Redis cache, Postgres fallback (Claude) → lesson + quiz
 - ⬜ Redis in compose; a fresh clone runs with one `docker compose up`

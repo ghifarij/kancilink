@@ -85,7 +85,14 @@ I used Claude (AI) as a coding partner. The split is strict:
 | Dockerfile, Compose, nginx, CI/CD workflows, Makefile, server setup, monitoring config | **Me.** Claude explained concepts and reviewed my work, but did not write these files |
 | Decisions, incident runbooks and postmortems | Me |
 
-Commits containing Claude's code end with `Co-Authored-By: Claude`, and my commits don't. To see the split: `git log --format='%h %s%n%b' | grep -B1 Co-Authored-By`.
+Commits containing Claude's code end with a `Co-authored-by: Claude` trailer, and my commits don't. To see the split:
+
+```sh
+git log -i --grep='co-authored-by: claude' --oneline                 # Claude's commits
+git log -i --grep='co-authored-by: claude' --invert-grep --oneline   # my commits
+```
+
+`-i` because GitHub's squash merge writes the trailer as `Co-authored-by`.
 
 ## Docs
 
