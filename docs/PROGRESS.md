@@ -22,7 +22,7 @@ Sprint 29 Nov–7 Dec at 4h/day (K21). The day-by-day plan is in `../../PROGRESS
 - ⬜ Explain every line of it out loud
 
 ## Phase 4: Compose (1–2 Dec)
-- ⬜ Slice 2: create link + Postgres (Claude) → lesson + quiz
+- 🟡 Slice 2: create link + Postgres (Claude). Built 2026-11-29 on `slice/2-create-link`: SQLAlchemy + Alembic (K22), real-Postgres tests (K23), 8-char `secrets` codes (K24). Next: PR, Lesson 02 + quiz
 - ⬜ My `compose.yaml`: app + Postgres, health check, volume, start order
 - ⬜ Slice 3: redirect + Redis cache, Postgres fallback (Claude) → lesson + quiz
 - ⬜ Redis in compose; a fresh clone runs with one `docker compose up`

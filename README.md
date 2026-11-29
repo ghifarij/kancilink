@@ -16,6 +16,7 @@ A URL shortener that I containerized, automated, deployed and broke on purpose t
 |---|---|
 | Python (Flask + gunicorn) | The service. A new language for me |
 | Postgres | Stores the links: the source of truth |
+| SQLAlchemy + Alembic | Models and versioned migrations, like Prisma. Schema changes ship as reviewed files and are applied as a deploy step |
 | Redis | Links are written once and read many times, so lookups are cached. Redis going down is the main failure demo |
 | Docker (multi-stage) | One image that runs the same on my laptop, in CI and on the server |
 | Docker Compose | The whole stack starts with one command |
@@ -26,19 +27,52 @@ A URL shortener that I containerized, automated, deployed and broke on purpose t
 
 ## Run it locally
 
-So far the app is a skeleton with one endpoint, `/health`. It needs Python 3.
+So far the app has `/health` and `POST /links`. It needs Python 3 and a
+Postgres server (I use Homebrew's `postgresql@17` until Compose exists).
 
 ```sh
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements-dev.txt
 
-pytest                              # run the tests
+brew services start postgresql@17                           # if it isn't running
+createdb kancilink_dev                                       # once
+createdb kancilink_test                                      # once
+export DATABASE_URL=postgresql+psycopg:///kancilink_dev
+export TEST_DATABASE_URL=postgresql+psycopg:///kancilink_test
+
+alembic upgrade head                # create/update the tables
+pytest                              # run the tests (wipes kancilink_test)
 flask --app app run --port 5001     # development server
+
 curl http://127.0.0.1:5001/health   # {"status":"ok"}
+curl -X POST http://127.0.0.1:5001/links \
+  -H 'Content-Type: application/json' \
+  -d '{"url": "https://example.com"}'   # {"code":"aB3xK9qZ","url":"https://example.com"}
 ```
 
-Port 5001 because macOS uses 5000 for AirPlay Receiver.
+- Port 5001 because macOS uses 5000 for AirPlay Receiver.
+- `postgresql+psycopg://` tells SQLAlchemy to use the psycopg 3 driver.
+  Three slashes and no host means "the local server, my user".
+- Without `TEST_DATABASE_URL`, the database tests are skipped, not failed.
+  `pytest -rs` lists what was skipped.
+
+## Database migrations
+
+The tables are defined in `app/models.py`. Alembic turns changes to them
+into versioned migration files in `migrations/versions/`, which are
+committed. Like Prisma:
+
+| Prisma | Here |
+|---|---|
+| `prisma migrate dev` | `alembic revision --autogenerate -m "what changed"`, then read the generated file |
+| `prisma migrate deploy` | `alembic upgrade head` |
+| (undo the last one) | `alembic downgrade -1` |
+
+The app never creates tables itself. `alembic upgrade head` is a separate
+step that runs before a new version of the app starts. A test
+(`test_migrations_match_the_models`) fails if `models.py` changes without a
+migration.
 
 ## How this was built
 
