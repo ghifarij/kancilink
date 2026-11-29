@@ -17,3 +17,14 @@ Newest entries at the bottom. Two entry types:
 ```
 
 ---
+
+## 2026-11-29: Slice 1: skeleton + `/health`
+- What the code does: `create_app()` builds a new Flask app and registers one route, `GET /health`, which returns `{"status": "ok"}`. `wsgi.py` calls the factory once, so gunicorn can import `wsgi:app`. Two tests: GET returns 200 with that body, and POST returns 405.
+- Python/Flask ideas used: virtualenv and pinned requirements, packages and `sys.path`, the app factory, decorators, WSGI and gunicorn, pytest fixtures and the test client.
+- What I got wrong in the review quiz (5.5/10). The gap is the execution model: what runs at import time, what runs when `create_app()` is called, and what runs on each request.
+  - Q4: the decorator registers the route **once**, when `create_app()` runs, not on every request.
+  - Q5: indenting `return app` moves it into `health`, so `create_app()` returns `None` and both tests **error** in the fixture.
+  - Q8: the factory is called **many** times (a fresh app per test). gunicorn **imports** `wsgi` and reads its module-level `app`; it doesn't run it as a script.
+  - Q9: Flask matches the **path first**, then the method. That's 404 vs 405, and the 405 carries an `Allow` header.
+  - Q10: pytest injects the fixture by **parameter name**. `test_client()` calls the app in-process, with no server or port.
+- Study: the Update section of `ops-drills/lessons/01-flask-slice-1.md`. The retake must pass, all correct, before Phase 10 (K20).
