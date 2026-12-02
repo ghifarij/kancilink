@@ -44,7 +44,11 @@ createdb kancilink_test                                      # once
 export DATABASE_URL=postgresql+psycopg:///kancilink_dev
 export TEST_DATABASE_URL=postgresql+psycopg:///kancilink_test
 export REDIS_URL=redis://127.0.0.1:6379/0
-export API_TOKEN=$(python -c 'import secrets; print(secrets.token_urlsafe(32))')
+# Make the token ONCE and keep it outside the repo, readable by me only.
+# Regenerating it in each tab gives each tab a different token (and 401s).
+python -c 'import secrets; print(secrets.token_urlsafe(32))' > ~/.kancilink-token
+chmod 600 ~/.kancilink-token
+export API_TOKEN=$(cat ~/.kancilink-token)                 # in every tab
 export TEST_REDIS_URL=redis://127.0.0.1:6379/1             # wiped by every test
 
 alembic upgrade head                # create/update the tables
@@ -75,8 +79,11 @@ a missing or wrong token gets a 401. Redirects need no token.
 
 - The app refuses to start if `API_TOKEN` is unset or shorter than 32
   characters.
-- The token is a secret: it never goes into a committed file. Locally it
-  lives in my shell; on the server and in CI it comes from secrets.
+- The token is a secret: it never goes into a committed file or the image.
+  Locally it lives in `~/.kancilink-token`; on the server it comes from the
+  environment. The tests use their own fake token, so CI only needs the
+  real one if a job runs the container.
+- The app reads the token once, at startup: changing it means a restart.
 - `/robots.txt` asks search engines not to crawl anything, so short links
   stay out of search results.
 

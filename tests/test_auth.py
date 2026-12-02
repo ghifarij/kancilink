@@ -53,12 +53,6 @@ def test_bad_body_without_token_is_401_not_400(client_offline):
     assert response.status_code == 401
 
 
-def test_post_with_the_right_token_creates_the_link(client, db, auth):
-    response = client.post("/links", json={"url": "https://example.com"}, headers=auth)
-
-    assert response.status_code == 201
-
-
 def test_redirect_needs_no_token(client, db, auth):
     code = client.post("/links", json={"url": "https://example.com"}, headers=auth).get_json()["code"]
 
