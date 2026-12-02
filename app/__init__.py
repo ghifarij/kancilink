@@ -55,8 +55,9 @@ def create_app(database_url=None, redis_url=None):
         link = create_link(Session, url)
         return {"code": link.code, "url": link.target_url}, 201
 
-    # Fixed paths like /health and /links win over this pattern, because
-    # Flask tries rules without <variables> first.
+    # Flask tries fixed paths like /health before this pattern, but only a
+    # rule that also allows the method wins: GET /links lands here (a 404),
+    # because /links only allows POST.
     @app.get("/<code>")
     def follow_link(code):
         # A code that can't exist never reaches Redis or Postgres.

@@ -13,8 +13,9 @@ log = logging.getLogger(__name__)
 # Links never change, so the TTL only stops Redis from growing forever:
 # a link nobody visits for a day drops out (K27).
 TTL_SECONDS = 24 * 60 * 60
-# How long to wait for Redis before giving up. The default is 5 seconds,
-# which would add 5 seconds to every redirect while Redis is unreachable.
+# How long to wait for Redis before giving up. With the 5-second default, a
+# hung Redis would add up to 10 seconds to a redirect: 5 for the read and
+# 5 for the write. A refused connection fails at once either way.
 TIMEOUT_SECONDS = 0.2
 
 
