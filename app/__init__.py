@@ -1,23 +1,30 @@
 import os
 
-from flask import Flask, request
+from flask import Flask, redirect, request
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
-from app.links import create_link, is_valid_target
+from app import cache
+from app.links import create_link, find_target, is_valid_code, is_valid_target
 
 
-def create_app(database_url=None):
+def create_app(database_url=None, redis_url=None):
     """Build and return the Flask app.
 
     The app is built inside a function so that each test can make its own
-    fresh copy, and pass in its own database.
+    fresh copy, and pass in its own database and Redis.
     """
     if database_url is None:
         database_url = os.environ.get("DATABASE_URL")
     if not database_url:
         # Fail at startup with a clear message, not on the first request.
         raise RuntimeError("DATABASE_URL is not set")
+    if redis_url is None:
+        redis_url = os.environ.get("REDIS_URL")
+    if not redis_url:
+        # A missing setting is a config mistake, so refuse to start (K28).
+        # Redis being down while the app runs is fine: see app/cache.py.
+        raise RuntimeError("REDIS_URL is not set")
 
     app = Flask(__name__)
 
@@ -30,6 +37,8 @@ def create_app(database_url=None):
     Session = sessionmaker(engine, expire_on_commit=False)
     app.extensions["db_engine"] = engine
     app.extensions["db_session"] = Session
+    redis_client = cache.connect(redis_url)
+    app.extensions["redis"] = redis_client
 
     @app.get("/health")
     def health():
@@ -45,5 +54,16 @@ def create_app(database_url=None):
 
         link = create_link(Session, url)
         return {"code": link.code, "url": link.target_url}, 201
+
+    # Fixed paths like /health and /links win over this pattern, because
+    # Flask tries rules without <variables> first.
+    @app.get("/<code>")
+    def follow_link(code):
+        # A code that can't exist never reaches Redis or Postgres.
+        target_url = find_target(Session, redis_client, code) if is_valid_code(code) else None
+        if target_url is None:
+            return {"error": "no link with that code"}, 404
+        # 302, not 301: browsers cache a 301 forever and stop asking us (K25).
+        return redirect(target_url, code=302)
 
     return app

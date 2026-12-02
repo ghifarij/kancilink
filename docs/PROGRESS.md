@@ -24,7 +24,7 @@ Sprint 29 Nov–7 Dec at 4h/day (K21). The day-by-day plan is in `../../PROGRESS
 ## Phase 4: Compose (1–2 Dec)
 - 🟡 Slice 2: create link + Postgres (Claude). Merged as PR #4 (2026-11-29): SQLAlchemy + Alembic (K22), real-Postgres tests (K23), 8-char `secrets` codes (K24). Lesson 02 written; quiz not taken yet
 - ⬜ My `compose.yaml`: app + Postgres, health check, volume, start order
-- ⬜ Slice 3: redirect + Redis cache, Postgres fallback (Claude) → lesson + quiz
+- 🟡 Slice 3: redirect + Redis cache, Postgres fallback (Claude). Pull request opened 2026-12-02 (K25–K28). Lesson + quiz on my study day
 - ⬜ Redis in compose; a fresh clone runs with one `docker compose up`
 - ⬜ My 1 app change (K21: cut down from 3–5), with a DECISIONS entry
 

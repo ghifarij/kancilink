@@ -7,3 +7,5 @@ gunicorn==27.0.1
 sqlalchemy==2.1.9
 alembic==1.20.1
 psycopg[binary]==3.3.9
+# Cache: the Redis client.
+redis==8.2.0

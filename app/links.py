@@ -1,11 +1,13 @@
-"""Creating short links: checking the target URL and making the code."""
+"""Short links: creating them, and finding where a code points."""
 
 import secrets
 import string
 from urllib.parse import urlsplit
 
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
+from app import cache
 from app.models import CODE_LENGTH, Link
 
 ALLOWED_SCHEMES = {"http", "https"}
@@ -51,3 +53,26 @@ def create_link(Session, target_url):
                 continue
             return link
     raise RuntimeError(f"no free code after {MAX_ATTEMPTS} attempts")
+
+
+def is_valid_code(code):
+    """True if `code` could be one of ours: right length, right characters."""
+    return len(code) == CODE_LENGTH and all(char in ALPHABET for char in code)
+
+
+def find_target(Session, redis_client, code):
+    """The target URL for `code`, or None if there's no such link.
+
+    Cache-aside: try Redis, then Postgres, then copy what Postgres
+    found into Redis so the next visit skips the database.
+    """
+    target_url = cache.get_target(redis_client, code)
+    if target_url is not None:
+        return target_url
+
+    with Session() as session:
+        # scalar() returns the first column of the first row, or None.
+        target_url = session.scalar(select(Link.target_url).where(Link.code == code))
+    if target_url is not None:
+        cache.save_target(redis_client, code, target_url)
+    return target_url

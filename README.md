@@ -27,8 +27,9 @@ A URL shortener that I containerized, automated, deployed and broke on purpose t
 
 ## Run it locally
 
-So far the app has `/health` and `POST /links`. It needs Python 3 and a
-Postgres server (I use Homebrew's `postgresql@17` until Compose exists).
+So far the app has `/health`, `POST /links` and the redirect `GET /<code>`.
+It needs Python 3, a Postgres server and a Redis server (I use Homebrew's
+`postgresql@17` and `redis` until Compose exists).
 
 ```sh
 python3 -m venv .venv
@@ -36,10 +37,13 @@ source .venv/bin/activate
 pip install -r requirements-dev.txt
 
 brew services start postgresql@17                           # if it isn't running
+brew install redis && brew services start redis             # once
 createdb kancilink_dev                                       # once
 createdb kancilink_test                                      # once
 export DATABASE_URL=postgresql+psycopg:///kancilink_dev
 export TEST_DATABASE_URL=postgresql+psycopg:///kancilink_test
+export REDIS_URL=redis://127.0.0.1:6379/0
+export TEST_REDIS_URL=redis://127.0.0.1:6379/1             # wiped by every test
 
 alembic upgrade head                # create/update the tables
 pytest                              # run the tests (wipes kancilink_test)
@@ -49,13 +53,24 @@ curl http://127.0.0.1:5001/health   # {"status":"ok"}
 curl -X POST http://127.0.0.1:5001/links \
   -H 'Content-Type: application/json' \
   -d '{"url": "https://example.com"}'   # {"code":"aB3xK9qZ","url":"https://example.com"}
+curl -i http://127.0.0.1:5001/aB3xK9qZ   # 302, Location: https://example.com
 ```
 
 - Port 5001 because macOS uses 5000 for AirPlay Receiver.
 - `postgresql+psycopg://` tells SQLAlchemy to use the psycopg 3 driver.
   Three slashes and no host means "the local server, my user".
-- Without `TEST_DATABASE_URL`, the database tests are skipped, not failed.
-  `pytest -rs` lists what was skipped.
+- Without `TEST_DATABASE_URL` or `TEST_REDIS_URL`, the tests that need them
+  are skipped, not failed. `pytest -rs` lists what was skipped.
+- `/0` and `/1` at the end of a Redis URL are database numbers: separate
+  key spaces in one Redis server, so the tests never wipe the dev cache.
+
+## How a redirect works
+
+`GET /<code>` is cache-aside: ask Redis for `link:<code>`; on a miss, ask
+Postgres, then copy the answer into Redis for 24 hours. Postgres is the
+source of truth, and Redis is only a copy. If Redis is down, the app logs a
+warning and reads Postgres: redirects get slower but keep working. A code
+with the wrong length or characters gets a 404 without touching either.
 
 ## Database migrations
 
