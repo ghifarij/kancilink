@@ -67,3 +67,11 @@ Decisions K1–K17 were made in the planning sessions on 2026-11-11.
 | K26 | **Cache tests run against a real Redis** (`TEST_REDIS_URL`, skipped if unset). The "Redis down" tests point the app at port 1, a real refused connection, with no mocks. Client: `redis` (redis-py) | Same reason as K23: the real failure is tested, not a fake one. Redis down is my Incident 1, so I want the code path proven before I break it on purpose | `fakeredis` (one more dependency, and the network failure is never tested) |
 | K27 | **Cached links expire after 24 hours** | Links never change, so the TTL only bounds memory: popular links stay cached, unvisited ones drop out | 1 hour (more Postgres reads for no gain); no TTL plus Redis `maxmemory` eviction (relies on my Compose config being right, or Redis fills up) |
 | K28 | **The app refuses to start without `REDIS_URL`**, like `DATABASE_URL`. Redis being down while the app runs is fine: it falls back to Postgres | A missing setting is a config mistake, and it should fail at boot, where I see it. A typo in Compose or on the server would otherwise go unnoticed | Running without a cache when it's unset |
+
+## Slice 5: API token
+
+| ID | Decision | Why | Rejected |
+|---|---|---|---|
+| K29 | **The token goes in `Authorization: Bearer <token>`** (2026-12-02). Missing or wrong → 401 with `WWW-Authenticate: Bearer`. Compared with `secrets.compare_digest` | It's the HTTP standard (RFC 6750) that curl, GitHub's API and most tools already use, so I can point at it when asked "why this header?" | `X-API-Key` (common, but a made-up header with no standard behind it) |
+| K30 | **The app refuses to start if `API_TOKEN` is unset or shorter than 32 characters** | A weak token like "changeme" or "test" can never reach the server. `secrets.token_urlsafe(32)` makes a 43-character one | Only checking that it's set, like K28 (a 3-letter token would pass) |
+| K31 | **The app serves `/robots.txt`** (`Disallow: /`), the last part of K8 | It works whether or not nginx is in front: in tests, in Compose and on the server. robots.txt is a request polite crawlers obey, not a lock: the token is the lock | nginx serving it (only works when nginx is in front) |

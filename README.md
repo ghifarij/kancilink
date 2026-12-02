@@ -27,7 +27,8 @@ A URL shortener that I containerized, automated, deployed and broke on purpose t
 
 ## Run it locally
 
-So far the app has `/health`, `POST /links` and the redirect `GET /<code>`.
+So far the app has `/health`, `/robots.txt`, `POST /links` (API token
+required) and the redirect `GET /<code>`.
 It needs Python 3, a Postgres server and a Redis server (I use Homebrew's
 `postgresql@17` and `redis` until Compose exists).
 
@@ -43,6 +44,7 @@ createdb kancilink_test                                      # once
 export DATABASE_URL=postgresql+psycopg:///kancilink_dev
 export TEST_DATABASE_URL=postgresql+psycopg:///kancilink_test
 export REDIS_URL=redis://127.0.0.1:6379/0
+export API_TOKEN=$(python -c 'import secrets; print(secrets.token_urlsafe(32))')
 export TEST_REDIS_URL=redis://127.0.0.1:6379/1             # wiped by every test
 
 alembic upgrade head                # create/update the tables
@@ -51,6 +53,7 @@ flask --app app run --port 5001     # development server
 
 curl http://127.0.0.1:5001/health   # {"status":"ok"}
 curl -X POST http://127.0.0.1:5001/links \
+  -H "Authorization: Bearer $API_TOKEN" \
   -H 'Content-Type: application/json' \
   -d '{"url": "https://example.com"}'   # {"code":"aB3xK9qZ","url":"https://example.com"}
 curl -i http://127.0.0.1:5001/aB3xK9qZ   # 302, Location: https://example.com
@@ -63,6 +66,19 @@ curl -i http://127.0.0.1:5001/aB3xK9qZ   # 302, Location: https://example.com
   are skipped, not failed. `pytest -rs` lists what was skipped.
 - `/0` and `/1` at the end of a Redis URL are database numbers: separate
   key spaces in one Redis server, so the tests never wipe the dev cache.
+
+## The API token
+
+Only someone with the token can create links, so strangers can't use the
+shortener to spread spam (K8). Send it as `Authorization: Bearer <token>`;
+a missing or wrong token gets a 401. Redirects need no token.
+
+- The app refuses to start if `API_TOKEN` is unset or shorter than 32
+  characters.
+- The token is a secret: it never goes into a committed file. Locally it
+  lives in my shell; on the server and in CI it comes from secrets.
+- `/robots.txt` asks search engines not to crawl anything, so short links
+  stay out of search results.
 
 ## How a redirect works
 

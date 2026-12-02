@@ -25,11 +25,14 @@ TEST_REDIS_URL = os.environ.get("TEST_REDIS_URL")
 # test runs with Redis down, which the app must survive anyway.
 UNUSED_REDIS_URL = "redis://127.0.0.1:1/0"
 
+# The token every test app accepts. Not a secret: it only exists in tests.
+TEST_API_TOKEN = "test-token-" + "x" * 21  # 32 characters, the minimum
+
 ALEMBIC_INI = Path(__file__).parent.parent / "alembic.ini"
 
 
 def build_app(database_url, redis_url):
-    app = create_app(database_url=database_url, redis_url=redis_url)
+    app = create_app(database_url=database_url, redis_url=redis_url, api_token=TEST_API_TOKEN)
     app.config["TESTING"] = True
     return app
 
@@ -56,6 +59,12 @@ def app():
 def client(app):
     """A fake browser for tests: it calls the app without starting a server."""
     return app.test_client()
+
+
+@pytest.fixture
+def auth():
+    """Headers that carry the right API token, for POST /links."""
+    return {"Authorization": f"Bearer {TEST_API_TOKEN}"}
 
 
 @pytest.fixture(scope="session")
