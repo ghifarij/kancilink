@@ -56,8 +56,8 @@ def test_new_code_has_the_right_length_and_alphabet():
 # --- POST /links ---
 
 
-def test_create_link_saves_it(client, db):
-    response = client.post("/links", json={"url": "https://example.com"})
+def test_create_link_saves_it(client, db, auth):
+    response = client.post("/links", json={"url": "https://example.com"}, headers=auth)
 
     assert response.status_code == 201
     body = response.get_json()
@@ -69,9 +69,9 @@ def test_create_link_saves_it(client, db):
     assert saved.created_at is not None  # filled in by Postgres
 
 
-def test_same_url_twice_gets_two_codes(client, db):
-    first = client.post("/links", json={"url": "https://example.com"})
-    second = client.post("/links", json={"url": "https://example.com"})
+def test_same_url_twice_gets_two_codes(client, db, auth):
+    first = client.post("/links", json={"url": "https://example.com"}, headers=auth)
+    second = client.post("/links", json={"url": "https://example.com"}, headers=auth)
 
     assert first.get_json()["code"] != second.get_json()["code"]
 
@@ -86,8 +86,8 @@ def test_same_url_twice_gets_two_codes(client, db):
         {"data": "url=https://example.com"},  # a form, not JSON
     ],
 )
-def test_bad_requests_get_400_and_save_nothing(client, db, kwargs):
-    response = client.post("/links", **kwargs)
+def test_bad_requests_get_400_and_save_nothing(client, db, auth, kwargs):
+    response = client.post("/links", headers=auth, **kwargs)
 
     assert response.status_code == 400
     assert "error" in response.get_json()
