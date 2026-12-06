@@ -11,13 +11,13 @@ Phase numbers match the master tracker (`../../PROGRESS.md`).
 - ✅ Branch protection on `main`: ruleset `protect-main` (no deletion, no force push, pull request required, squash merge only, no bypass). Tested: a direct push is rejected (me) (2026-11-16)
 - ✅ Slice 1: skeleton + `/health` (Claude). Merged as PR #1. Review quiz 2026-11-29: 5.5/10
 
-Sprint 29 Nov–7 Dec at 4h/day (K21). The day-by-day plan is in `../../PROGRESS.md`.
+Sprint 29 Nov–7 Dec at 4h/day (K21), moved on 6 Dec (K32): my DevOps tutorials 02–13 run 7–31 Dec, then buffer + slice 6 on 1–9 Jan. The day-by-day plan is in `../../PROGRESS.md`.
 
 ## Phase 2: Foundations, folded into each step (K21)
 - ⬜ Linux, Git and networking learned inside the Docker, Compose and EC2 steps (lessons in ops-drills)
 
 ## Phase 3: Docker (29–30 Nov)
-- ✅ Dockerfile v1: `/health` runs in a container (me). Merged as PR #5 (2026-11-29). Lesson 03 in ops-drills
+- ✅ Dockerfile v1: `/health` runs in a container (me). Merged as PR #5 (2026-11-29). Tutorial 01 in ops-drills (reading only, K32)
 - ⬜ Dockerfile v2: multi-stage, non-root user, small image (me)
 - ⬜ Explain every line of it out loud
 
