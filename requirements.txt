@@ -9,3 +9,5 @@ alembic==1.20.1
 psycopg[binary]==3.3.9
 # Cache: the Redis client.
 redis==8.2.0
+# Metrics: counters and histograms in the format Prometheus reads (K33).
+prometheus-client==0.26.0

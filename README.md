@@ -28,7 +28,7 @@ A URL shortener that I containerized, automated, deployed and broke on purpose t
 ## Run it locally
 
 So far the app has `/health`, `/robots.txt`, `POST /links` (API token
-required) and the redirect `GET /<code>`.
+required), the redirect `GET /<code>` and `/metrics` (for Prometheus).
 It needs Python 3, a Postgres server and a Redis server (I use Homebrew's
 `postgresql@17` and `redis` until Compose exists).
 
