@@ -4,7 +4,7 @@ from flask import Flask, redirect, request
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
-from app import cache
+from app import cache, metrics
 from app.auth import check_token_setting, has_valid_token
 from app.links import create_link, find_target, is_valid_code, is_valid_target
 
@@ -43,11 +43,19 @@ def create_app(database_url=None, redis_url=None, api_token=None):
     app.extensions["db_session"] = Session
     redis_client = cache.connect(redis_url)
     app.extensions["redis"] = redis_client
+    metrics.init_app(app)
 
     @app.get("/health")
     def health():
         # Flask turns a dict into a JSON response with status 200.
         return {"status": "ok"}
+
+    @app.get("/metrics")
+    def metrics_page():
+        # For Prometheus, inside the Docker network. Not for the internet:
+        # nginx must not pass /metrics on (tutorial 13).
+        body, content_type = metrics.render()
+        return body, {"Content-Type": content_type}
 
     @app.get("/robots.txt")
     def robots_txt():

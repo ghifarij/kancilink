@@ -8,6 +8,8 @@ import logging
 
 import redis
 
+from app import metrics
+
 log = logging.getLogger(__name__)
 
 # Links never change, so the TTL only stops Redis from growing forever:
@@ -37,10 +39,13 @@ def key(code):
 def get_target(client, code):
     """The cached target URL, or None on a miss or when Redis is down."""
     try:
-        return client.get(key(code))
+        target_url = client.get(key(code))
     except redis.RedisError as error:
         log.warning("Redis read failed, using Postgres: %s", error)
+        metrics.CACHE_LOOKUPS.labels(result="error").inc()
         return None
+    metrics.CACHE_LOOKUPS.labels(result="hit" if target_url is not None else "miss").inc()
+    return target_url
 
 
 def save_target(client, code, target_url):

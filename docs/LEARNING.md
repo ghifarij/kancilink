@@ -35,3 +35,8 @@ Newest entries at the bottom. Two entry types:
 - Fix: `--bind 0.0.0.0:8000` (0.0.0.0 = every interface in the container), then rebuild, because `CMD` is baked into the image at build time.
 - Other mistakes on the way: `python:3.9-slim` and `python:latest` as the base; `COPY .` before `pip install` (breaks the cache); `CMD[` with no space; running `python wsgi.py` (it builds the app and exits, nothing listens); `.dockerignore` patterns only match at the root, so caches need `**/`.
 - Lesson: read the first ERROR line and split it into its parts; gunicorn printed the exact (host, port) it got. Details in `ops-drills/lessons/03-dockerfile-v1.md`.
+
+## 2026-12-07: Slice 6: `/metrics`
+- What the code does: `app/metrics.py` defines three metrics. `before_request` notes the start time in `g`. `after_request` counts the response by method, route and status, and records how long it took. `cache.get_target` counts each Redis lookup as a hit, miss or error. `GET /metrics` returns all of it in the Prometheus text format. With `PROMETHEUS_MULTIPROC_DIR` set, it first adds up every gunicorn worker's files (K33).
+- Python/Flask ideas used: module-level objects created once at import, Flask's `before_request`/`after_request` hooks and `g`, `request.url_rule`, `time.perf_counter`, and environment variables that change behaviour.
+- What I got wrong in the review quiz: (after the quiz, in `ops-drills/lessons/12-metrics-slice-6.md`)
